@@ -1,0 +1,16 @@
+Sources/AdventOfCode2025/Day6.swift
+  h_66e824d23aae73 36-45,47-50,62-67,69-90,92,94-103,105,120-131,133
+Tests/AdventOfCode2025Tests/Day6Tests.swift
+  h_66e824d23aae73 9-10,17-21,36-40,47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "59823dfe2f959cb781eb5db8d558e615b8da9675",
+  "prompts": {},
+  "humans": {
+    "h_66e824d23aae73": {
+      "author": "Kamaal Farah <kamaal.f1@gmail.com>"
+    }
+  }
+}
