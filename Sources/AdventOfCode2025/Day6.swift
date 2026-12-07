@@ -33,21 +33,21 @@ struct Day6: AdventOfCodeSolver {
 
         return operations.enumerated()
             .map { i, operation in
-                var groupedNumbers: [Int: [Character]] = [:]
-                for numberRow in numberRows {
-                    let number = numberRow[i]
-                    var startedNumbers = false
-                    for (j, paddedNumber) in number.getPaddedNumber().enumerated() {
-                        if paddedNumber.isNumber {
-                            startedNumbers = true
-                            groupedNumbers[j, default: []].append(paddedNumber)
-                        } else if startedNumbers {
-                            break
-                        }
+                let (minStart, maxEnd) = numberRows.reduce(
+                    (minStart: Int.max, maxEnd: Int.min),
+                    { result, numberRow in
+                        (min(result.minStart, numberRow[i].startIndex), max(result.maxEnd, numberRow[i].endIndex))
+                    })
+                let numbers = (minStart...maxEnd).compactMap({ j -> [UInt8]? in
+                    let column = numberRows.compactMap { numberRow -> UInt8? in
+                        let char = numberRow[i].paddedChars[j]
+                        guard char.isNumber else { return nil }
+                        return char.asciiValue! - 48
                     }
-                }
-                let numbers = groupedNumbers.values
-                    .map { $0.map(\.string).joined(separator: "").int! }
+                    assert(!column.isEmpty)
+
+                    return column
+                }).map { digits in digits.reduce(0) { $0 * 10 + Int($1) } }
 
                 return Formula(numbers: numbers, operation: operation)
             }
@@ -59,18 +59,50 @@ struct Day6: AdventOfCodeSolver {
         let input = input ?? getInput()
         let lines = input.split(whereSeparator: \.isNewline)
         let columns = lines[0].split(whereSeparator: \.isWhitespace).count
-        let numberRows = lines.reduce([[NumberItem]]()) { result, line in
+        let lineArrays = lines.map { Array($0) }
+        let maxLineLength = lineArrays.map { $0.count }.max() ?? 0
+
+        let numberRows = lineArrays.compactMap { lineArray -> [NumberItem]? in
+            var numbers: [NumberItem] = []
+            numbers.reserveCapacity(columns)
             var i = 0
-            let maybeNumbers = line.split(whereSeparator: \.isWhitespace)
-                .compactMap { char -> NumberItem? in
-                    guard let number = char.int else { return nil }
-                    let position = i % columns
+            var currentNumber = 0
+            var startIdx = 0
+            var isInNumber = false
+
+            for (idx, char) in lineArray.enumerated() {
+                if char.isNumber {
+                    if !isInNumber {
+                        startIdx = idx
+                        currentNumber = 0
+                        isInNumber = true
+                    }
+                    currentNumber = currentNumber * 10 + Int(char.asciiValue! - 48)
+                } else if isInNumber {
+                    let item = NumberItem(
+                        number: currentNumber,
+                        lineArray: lineArray,
+                        startIndex: startIdx,
+                        endIndex: idx - 1,
+                        position: i,
+                        maxLength: maxLineLength
+                    )
+                    numbers.append(item)
                     i += 1
-                    return NumberItem(number: number, line: line, position: position)
+                    isInNumber = false
                 }
-            guard !maybeNumbers.isEmpty else { return result }
-            return result.appended(maybeNumbers)
+            }
+
+            if isInNumber {
+                let item = NumberItem(
+                    number: currentNumber, lineArray: lineArray, startIndex: startIdx, endIndex: lineArray.count - 1,
+                    position: i, maxLength: maxLineLength)
+                numbers.append(item)
+            }
+
+            return numbers.isEmpty ? nil : numbers
         }
+
         let operations = lines.reversed()
             .first { !$0.trimmingByWhitespacesAndNewLines.isEmpty }!
             .split(whereSeparator: \.isWhitespace)
@@ -85,48 +117,20 @@ struct Day6: AdventOfCodeSolver {
 
     private struct NumberItem: Hashable {
         let number: Int
-        let line: String.SubSequence
-        let position: Int
+        let paddedChars: [Character]
+        let startIndex: Int
+        let endIndex: Int
 
-        func getPaddedNumber() -> String {
-            var cursor = 0
-            let sequence = line.split(separator: "")
-                .enumerated()
-                .map { (index: $0, number: $1.int) }
-            var isSearching = true
-            var buffer: [String] = []
-            var startIndex: Int?
-            for (i, subsequence) in sequence {
-                guard cursor <= position else { break }
-                guard !(isSearching && subsequence == nil) else { continue }
-                guard let subsequence else {
-                    isSearching = true
-                    cursor += 1
-                    continue
-                }
+        init(number: Int, lineArray: [Character], startIndex: Int, endIndex: Int, position: Int, maxLength: Int) {
+            self.number = number
+            self.startIndex = startIndex
+            self.endIndex = endIndex
 
-                isSearching = false
-                if cursor == position {
-                    if startIndex == nil {
-                        startIndex = i
-                    }
-                    buffer.append(subsequence.string)
-                }
+            var result = [Character](repeating: "x", count: maxLength)
+            for i in startIndex...endIndex {
+                result[i] = lineArray[i]
             }
-
-            guard let startIndex else { fatalError() }
-
-            assert(!buffer.isEmpty)
-            assert(buffer.joined(separator: "").int == number)
-
-            let rightPaddingSize = line.count - (startIndex + buffer.count)
-            let rightPadding = String(Array(repeating: "x", count: rightPaddingSize))
-            let leftPadding = String(Array(repeating: "x", count: line.count - (rightPaddingSize + buffer.count)))
-            let paddedNumber = leftPadding + buffer.joined(separator: "") + rightPadding
-
-            assert(paddedNumber.count == line.count)
-
-            return paddedNumber
+            self.paddedChars = result
         }
     }
 
