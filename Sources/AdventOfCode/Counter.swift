@@ -5,7 +5,7 @@
 //  Created by Kamaal M Farah on 11/27/25.
 //
 
-package struct Counter<T: Hashable> {
+package struct Counter<T: Hashable>: Sequence {
     let container: [T: Int]
 
     package init(_ array: [T]) {
@@ -16,7 +16,12 @@ package struct Counter<T: Hashable> {
         self.container = container
     }
 
+    package func makeIterator() -> Dictionary<T, Int>.Iterator {
+        container.makeIterator()
+    }
+
     package subscript(_ key: T) -> Int {
         container[key, default: 0]
     }
+
 }

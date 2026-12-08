@@ -20,4 +20,16 @@ extension AdventOfCodeSolver {
         let url = bundle.url(forResource: "day\(day)", withExtension: "txt")!
         return try! String(contentsOf: url)
     }
+
+    package func solvePart1AsInt(_ input: String?) async throws -> Int {
+        let solution = try await solvePart1(input)
+
+        return Int(solution)!
+    }
+
+    package func solvePart2AsInt(_ input: String?) async throws -> Int {
+        let solution = try await solvePart2(input)
+
+        return Int(solution)!
+    }
 }
