@@ -24,12 +24,12 @@ extension AdventOfCodeSolver {
     package func solvePart1AsInt(_ input: String?) async throws -> Int {
         let solution = try await solvePart1(input)
 
-        return Int(solution)!
+        return Int(solution) ?? 0
     }
 
     package func solvePart2AsInt(_ input: String?) async throws -> Int {
         let solution = try await solvePart2(input)
 
-        return Int(solution)!
+        return Int(solution) ?? 0
     }
 }
