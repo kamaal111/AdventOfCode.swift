@@ -91,6 +91,82 @@ package struct Matrix<T: Hashable>: Sequence, CustomStringConvertible {
         getVertical(row: element.row, column: element.column, includingGiven: includingGiven, maxDistance: maxDistance)
     }
 
+    package func getRight(
+        row: Int, column: Int,
+        includingGiven: Bool = false,
+        maxDistance: Int = 1
+    ) -> [Element] {
+        traverse(
+            row: row,
+            column: column,
+            rowDelta: 0,
+            columnDelta: 1,
+            includingGiven: includingGiven,
+            maxDistance: Swift.min(maxDistance, width - column - 1)
+        )
+    }
+
+    package func getRight(
+        of element: Element,
+        includingGiven: Bool = false,
+        maxDistance: Int = 1
+    ) -> [Element] {
+        getRight(row: element.row, column: element.column, includingGiven: includingGiven, maxDistance: maxDistance)
+    }
+
+    package func getDown(
+        row: Int, column: Int,
+        includingGiven: Bool = false,
+        maxDistance: Int = 1
+    ) -> [Element] {
+        traverse(
+            row: row,
+            column: column,
+            rowDelta: 1,
+            columnDelta: 0,
+            includingGiven: includingGiven,
+            maxDistance: Swift.min(maxDistance, height - row - 1)
+        )
+    }
+
+    package func getDown(
+        of element: Element,
+        includingGiven: Bool = false,
+        maxDistance: Int = 1
+    ) -> [Element] {
+        getDown(row: element.row, column: element.column, includingGiven: includingGiven, maxDistance: maxDistance)
+    }
+
+    package func getLeft(
+        of element: Element,
+        includingGiven: Bool = false,
+        maxDistance: Int = 1
+    ) -> [Element] {
+        traverse(
+            row: element.row,
+            column: element.column,
+            rowDelta: 0,
+            columnDelta: -1,
+            includingGiven: includingGiven,
+            maxDistance: Swift.min(maxDistance, element.column)
+        )
+    }
+
+    package func getUp(
+        of element: Element,
+        includingGiven: Bool = false,
+        maxDistance: Int = 1
+    ) -> [Element] {
+        traverse(
+            row: element.row,
+            column: element.column,
+            rowDelta: -1,
+            columnDelta: 0,
+            includingGiven: includingGiven,
+            maxDistance: Swift.min(maxDistance, element.row)
+        )
+    }
+
     package func getHorizontal(row: Int, column: Int, includingGiven: Bool = false, maxDistance: Int = 1) -> [Element] {
         traverse(
             row: row,
